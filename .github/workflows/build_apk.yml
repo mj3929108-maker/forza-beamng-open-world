@@ -130,6 +130,9 @@ jobs:
           print(f"Verified GLBs: {len(verified)} files, {total_bytes / (1024 * 1024):.2f} MB (quarantined={removed})")
           PY
           fi
+          echo "=== Downloaded GLB Models in assets/models/ ==="
+          ls -lh assets/models/ || true
+          find assets -type f -name "*.glb" -exec ls -lh {} + || true
 
       - name: Generate Valid Icon PNG & Debug Keystore
         env:
@@ -159,6 +162,19 @@ jobs:
             keytool -keyalg RSA -keysize 2048 -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
           fi
           mkdir -p build/android
+
+      - name: Import GLB Models in Godot 4.3
+        run: |
+          mkdir -p /tmp/godot_import
+          curl -fSL "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -o /tmp/godot_import/godot.zip
+          unzip -q -o /tmp/godot_import/godot.zip -d /tmp/godot_import
+          GODOT_BIN=$(find /tmp/godot_import -maxdepth 2 -type f -name "Godot*linux*" | head -n 1)
+          chmod +x "$GODOT_BIN"
+          ls -lh assets/models/ || true
+          "$GODOT_BIN" --headless --import --quit || true
+          "$GODOT_BIN" --headless --import --quit || true
+          ls -la .godot/imported | head -n 30 || true
+          rm -rf /tmp/godot_import
 
       - name: Export Godot 4.3 Android APK
         id: export
