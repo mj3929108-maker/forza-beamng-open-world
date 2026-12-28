@@ -1,4 +1,4 @@
-name: Build Godot 4 Signed Android APK
+name: Build Android APK
 
 on:
   push:
@@ -11,188 +11,26 @@ permissions:
 jobs:
   export-android:
     name: Export Signed Native APK
-    runs-on: ubuntu-22.04
-    container:
-      image: barichello/godot-ci:4.3
-    env:
-      GODOT_VERSION: 4.3
-      EXPORT_PATH: build/game.apk
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Godot 4.3 Android Export Templates
-        run: |
-          mkdir -v -p "$HOME/.local/share/godot/export_templates"
-          for DIR in "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" "/usr/share/godot/export_templates/${GODOT_VERSION}.stable"; do
-            if [ -d "$DIR" ] && [ ! -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
-              ln -s "$DIR" "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-            fi
-          done
-          ls -la "$HOME/.local/share/godot/export_templates/" || true
-          godot --version || true
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Ensure Valid 512x512 icon.png Exists
-        run: |
-          if command -v python3 >/dev/null 2>&1; then
-            python3 - <<'PY'
-          import os, struct, zlib
-          def make_png_512(path):
-              w, h = 512, 512
-              rows = []
-              for y in range(h):
-                  row = bytearray([0])
-                  for x in range(w):
-                      d2 = (x - 256) ** 2 + (y - 256) ** 2
-                      if 140 ** 2 <= d2 <= 165 ** 2:
-                          row.extend((71, 140, 191))
-                      elif abs(x - 256) + abs(y - 256) <= 115:
-                          row.extend((245, 158, 11))
-                      else:
-                          row.extend((11, 15 + (y * 24 // h), 23 + (y * 36 // h)))
-                  rows.append(bytes(row))
-              raw = b"".join(rows)
-              def chunk(tag, data):
-                  return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
-              ihdr = struct.pack("!IIBBBBB", w, h, 8, 2, 0, 0, 0)
-              png_sig = bytes([137, 80, 78, 71, 13, 10, 26, 10])
-              png = png_sig + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
-              with open(path, "wb") as f:
-                  f.write(png)
-          png_sig = bytes([137, 80, 78, 71, 13, 10, 26, 10])
-          def is_valid_png(path):
-              try:
-                  return os.path.getsize(path) >= 512 and open(path, "rb").read(8) == png_sig
-              except Exception:
-                  return False
-          if not is_valid_png("icon.png"):
-              make_png_512("icon.png")
-              print("Generated valid 512x512 icon.png")
-          else:
-              print("Verified icon.png size:", os.path.getsize("icon.png"))
-          PY
-          fi
-          ls -lh icon.png
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Generate Android Keystore & Godot 4.3 Editor Settings
-        env:
-          KEYSTORE_BASE64: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_BASE64 }}
-          KEYSTORE_USER: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_USER }}
-          KEYSTORE_PASS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD }}
-        run: |
-          KS_USER="${KEYSTORE_USER:-androiddebugkey}"
-          KS_PASS="${KEYSTORE_PASS:-android}"
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > debug.keystore
-          elif [ ! -f debug.keystore ]; then
-            keytool -keyalg RSA -keysize 2048 -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
-            KS_USER="androiddebugkey"
-            KS_PASS="android"
-          fi
-          KS_ABS="$PWD/debug.keystore"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KS_ABS" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=$KS_USER" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$KS_PASS" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KS_ABS" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KS_USER" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV
-
-          JAVA_BIN="$(command -v java || true)"
-          if [ -n "$JAVA_BIN" ]; then
-            REAL_JAVA_PATH="$(dirname "$(dirname "$(readlink -f "$JAVA_BIN")")")"
-          else
-            REAL_JAVA_PATH="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
-          fi
-          ADB_BIN="$(command -v adb 2>/dev/null || find /usr /opt /root -name "adb" 2>/dev/null | head -n 1 || true)"
-          if [ -n "${ANDROID_HOME:-}" ] && [ -d "${ANDROID_HOME}" ]; then
-            REAL_ANDROID_PATH="${ANDROID_HOME}"
-          elif [ -n "$ADB_BIN" ]; then
-            REAL_ANDROID_PATH="$(dirname "$(dirname "$(readlink -f "$ADB_BIN")")")"
-          else
-            REAL_ANDROID_PATH="/usr/lib/android-sdk"
-          fi
-          echo "REAL_JAVA_PATH=$REAL_JAVA_PATH | REAL_ANDROID_PATH=$REAL_ANDROID_PATH"
-          echo "REAL_JAVA_PATH=$REAL_JAVA_PATH" >> $GITHUB_ENV
-          echo "REAL_ANDROID_PATH=$REAL_ANDROID_PATH" >> $GITHUB_ENV
-
-          mkdir -p ~/.config/godot ~/.local/share/godot
-          cat << EOF > ~/.config/godot/editor_settings-4.3.tres
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/java_sdk_path = "${REAL_JAVA_PATH}"
-          export/android/android_sdk_path = "${REAL_ANDROID_PATH}"
-          export/android/debug_keystore = "${GITHUB_WORKSPACE:-$PWD}/debug.keystore"
-          export/android/debug_keystore_user = "${KS_USER}"
-          export/android/debug_keystore_pass = "${KS_PASS}"
-          EOF
-          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.3.tres
-          cp ~/.config/godot/editor_settings-4.3.tres ~/.config/godot/editor_settings-4.tres
-          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.tres
-          if [ -d "/root" ] && [ "$HOME" != "/root" ]; then
-            mkdir -p /root/.config/godot /root/.local/share/godot
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.3.tres
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.3.tres
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.tres
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.tres
-          fi
-          cat ~/.config/godot/editor_settings-4.3.tres
-
-          if [ -f export_presets.cfg ] && command -v python3 >/dev/null 2>&1; then
-            KS_ABS_ENV="$KS_ABS" KS_USER_ENV="$KS_USER" KS_PASS_ENV="$KS_PASS" python3 - <<'PY'
-          import os, re
-          ks_abs = os.environ["KS_ABS_ENV"].replace("\\", "/")
-          ks_user = os.environ["KS_USER_ENV"]
-          ks_pass = os.environ["KS_PASS_ENV"]
-          p = "export_presets.cfg"
-          t = open(p, "r", encoding="utf-8", errors="ignore").read()
-          t = re.sub(r'gradle_build/use_gradle_build=\w+', 'gradle_build/use_gradle_build=false', t)
-          if not re.search(r'version/code=\d+', t):
-              t += '\nversion/code=1\n'
-          if 'architectures/armeabi-v7a=' not in t:
-              t += '\narchitectures/armeabi-v7a=false\n'
-          if 'architectures/arm64-v8a=' not in t:
-              t += '\narchitectures/arm64-v8a=true\n'
-          if 'package/unique_name=' not in t or 'package/unique_name=""' in t:
-              t = re.sub(r'package/unique_name="[^"]*"', '', t)
-              t += '\npackage/unique_name="com.omnigame.studio.game"\n'
-          if 'package/name=' not in t or 'package/name=""' in t:
-              t = re.sub(r'package/name="[^"]*"', '', t)
-              t += '\npackage/name="OmniGame"\n'
-          if 'launcher_icons/main_192x192=' not in t:
-              t += '\nlauncher_icons/main_192x192="res://icon.png"\n'
-          if 'launcher_icons/adaptive_foreground_432x432=' not in t:
-              t += '\nlauncher_icons/adaptive_foreground_432x432="res://icon.png"\n'
-          if 'launcher_icons/adaptive_background_432x432=' not in t:
-              t += '\nlauncher_icons/adaptive_background_432x432="res://icon.png"\n'
-          t = re.sub(r'keystore/debug="[^"]*"', f'keystore/debug="{ks_abs}"', t)
-          t = re.sub(r'keystore/debug_user="[^"]*"', f'keystore/debug_user="{ks_user}"', t)
-          t = re.sub(r'keystore/debug_password="[^"]*"', f'keystore/debug_password="{ks_pass}"', t)
-          t = re.sub(r'keystore/release="[^"]*"', f'keystore/release="{ks_abs}"', t)
-          t = re.sub(r'keystore/release_user="[^"]*"', f'keystore/release_user="{ks_user}"', t)
-          t = re.sub(r'keystore/release_password="[^"]*"', f'keystore/release_password="{ks_pass}"', t)
-          open(p, "w", encoding="utf-8").write(t)
-          print("Bound Godot 4.3 keystore path:", ks_abs)
-          PY
-          fi
-          if [ -f project.godot ] && command -v python3 >/dev/null 2>&1; then
-            python3 - <<'PY'
-          p = "project.godot"
-          pg = open(p, "r", encoding="utf-8", errors="ignore").read().replace("res://boot_splash.png", "res://icon.png")
-          if "config/icon=" not in pg and "[application]" in pg:
-              pg = pg.replace("[application]", '[application]\n\nconfig/icon="res://icon.png"', 1)
-          if "boot_splash/image=" not in pg and "[application]" in pg:
-              pg = pg.replace("[application]", '[application]\nboot_splash/image="res://icon.png"', 1)
-          open(p, "w", encoding="utf-8").write(pg)
-          PY
-          fi
-          ls -la debug.keystore
-
-      - name: Download Large GLB Assets From assets_manifest.json
+      - name: Download GLB Models from Manifest
         continue-on-error: true
         env:
           SKETCHFAB_API_TOKEN: ${{ secrets.SKETCHFAB_API_TOKEN }}
         run: |
+          mkdir -p assets/models
           if [ -f scripts/fetch_assets_ci.py ] && command -v python3 >/dev/null 2>&1; then
             python3 scripts/fetch_assets_ci.py || true
           elif command -v python3 >/dev/null 2>&1; then
@@ -203,15 +41,20 @@ jobs:
           if not manifest.exists():
               manifest = Path("assets/ASSET_MANIFEST.json")
           if manifest.exists():
-              data = json.loads(manifest.read_text(encoding="utf-8", errors="ignore"))
+              raw_data = json.loads(manifest.read_text(encoding="utf-8", errors="ignore"))
+              items = raw_data if isinstance(raw_data, list) else raw_data.get("assets", [])
               token = os.environ.get("SKETCHFAB_API_TOKEN", "").strip()
-              for item in data.get("assets", []):
-                  res_path = str(item.get("targetResPath", ""))
-                  if not res_path.startswith("res://assets/") or ".." in res_path:
+              for item in items:
+                  if not isinstance(item, dict):
                       continue
-                  out = Path(res_path.replace("res://", ""))
+                  res_path = str(item.get("path") or item.get("localPath") or item.get("targetResPath") or "")
+                  if res_path.startswith("res://"):
+                      res_path = res_path[len("res://"):]
+                  if not res_path.startswith("assets/") or ".." in res_path:
+                      continue
+                  out = Path(res_path)
                   out.parent.mkdir(parents=True, exist_ok=True)
-                  dl_url = item.get("downloadUrl") or item.get("url") or ""
+                  dl_url = item.get("url") or item.get("downloadUrl") or ""
                   if isinstance(dl_url, str) and dl_url.startswith("https://"):
                       try:
                           req = urllib.request.Request(dl_url, headers={"User-Agent": "OmniGame-CI/1.0"})
@@ -220,8 +63,8 @@ jobs:
                           print(f"Downloaded {out} ({out.stat().st_size} bytes)")
                           continue
                       except Exception as exc:
-                          print(f"Direct URL failed for {out}: {exc}")
-                  uid = item.get("uid", "")
+                          print(f"Skip direct URL {out}: {exc}")
+                  uid = str(item.get("uid", "")).strip()
                   if token and uid and item.get("source") == "sketchfab":
                       try:
                           api_req = urllib.request.Request(
@@ -235,17 +78,12 @@ jobs:
                                   shutil.copyfileobj(resp, f, length=1024 * 1024)
                               print(f"Downloaded {out} via Sketchfab API")
                       except Exception as exc:
-                          print(f"Sketchfab fallback failed for {uid}: {exc}")
+                          print(f"Skip Sketchfab {uid}: {exc}")
           PY
           fi
-
-      - name: Verify & Quarantine Corrupt or Tiny GLB Assets (< 50KB)
-        continue-on-error: true
-        run: |
-          mkdir -p assets/models
           if command -v python3 >/dev/null 2>&1; then
             python3 - <<'PY'
-          import json, os
+          import json, os, re
           from pathlib import Path
           MIN_BYTES = 50 * 1024
           removed = 0
@@ -262,32 +100,16 @@ jobs:
                           if sz < MIN_BYTES or magic != b"glTF":
                               os.remove(p)
                               removed += 1
-                              print(f"Quarantined invalid/tiny GLB (<50KB): {p} (size={sz}, magic={magic!r})")
                           else:
                               total_bytes += sz
                               rel = p.replace("\\", "/")
                               verified.append({"resPath": f"res://{rel}", "sizeBytes": sz, "name": fn})
-                      except Exception as err:
-                          print(f"Skip check {p}: {err}")
+                      except Exception:
+                          pass
           Path("assets/models_index.json").write_text(
               json.dumps({"totalModels": len(verified), "totalBytes": total_bytes, "models": verified}, indent=2),
               encoding="utf-8",
           )
-          print(f"Verified GLBs (>=50KB): {len(verified)} files, {total_bytes / (1024 * 1024):.2f} MB (quarantined={removed})")
-          PY
-          fi
-          echo "--- assets/models/ listing ---"
-          ls -lh assets/models/ || true
-          du -sh assets/models/ || true
-
-      - name: Prune Only Missing GLB ExtResources Before Godot Import
-        continue-on-error: true
-        run: |
-          if command -v python3 >/dev/null 2>&1; then
-            python3 - <<'PY'
-          import os, re
-          from pathlib import Path
-          removed_refs = 0
           for root, _, files in os.walk("."):
               if ".godot" in root or ".git" in root:
                   continue
@@ -300,147 +122,74 @@ jobs:
                   ext_pat = re.compile(r'^\[ext_resource\s+type="PackedScene"\s+path="(res://assets/[^"]+\.glb)"\s+id="([^"]+)"\]\s*$', re.M)
                   for m in ext_pat.finditer(text):
                       rel = m.group(1).replace("res://", "")
-                      if not os.path.isfile(rel) or os.path.getsize(rel) < 50 * 1024:
+                      if not os.path.isfile(rel) or os.path.getsize(rel) < MIN_BYTES:
                           dead_ids.append((m.group(0), m.group(2), rel))
-                  if not dead_ids:
-                      continue
-                  for line, eid, rel in dead_ids:
-                      text = text.replace(line + "\n", "").replace(line, "")
-                      node_pat = re.compile(r'\[node\s+[^\]]*instance=ExtResource\("' + re.escape(eid) + r'"\)[^\]]*\](?:\n(?!\[).*)*', re.M)
-                      text = node_pat.sub("", text)
-                      removed_refs += 1
-                      print(f"Pruned missing GLB ref in {p}: {rel}")
-                  text = re.sub(r'\n{3,}', '\n\n', text)
-                  p.write_text(text, encoding="utf-8")
-          print(f"Dead GLB reference cleanup done (pruned={removed_refs})")
+                  if dead_ids:
+                      for line, eid, _ in dead_ids:
+                          text = text.replace(line + "\n", "").replace(line, "")
+                          node_pat = re.compile(r'\[node\s+[^\]]*instance=ExtResource\("' + re.escape(eid) + r'"\)[^\]]*\](?:\n(?!\[).*)*', re.M)
+                          text = node_pat.sub("", text)
+                      p.write_text(re.sub(r'\n{3,}', '\n\n', text), encoding="utf-8")
+          print(f"Verified GLBs: {len(verified)} files, {total_bytes / (1024 * 1024):.2f} MB (quarantined={removed})")
           PY
           fi
 
-      - name: Validate GDScript Syntax (Non-Blocking Check)
-        continue-on-error: true
+      - name: Generate Valid Icon PNG & Debug Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_BASE64 }}
         run: |
-          set +e
-          if [ -d scripts ]; then
-            for f in scripts/*.gd; do
-              [ -f "$f" ] || continue
-              timeout 15s godot --headless --check-only -s "res://$f" >/tmp/gdcheck.log 2>&1
-              rc=$?
-              if [ $rc -ne 0 ]; then
-                echo "WARN: GDScript check note for $f (exit $rc)"
-                head -n 10 /tmp/gdcheck.log || true
-              fi
-            done
-          fi
-          exit 0
-
-      - name: Optimize Textures (Max 1024px & ETC2/ASTC VRAM Compression)
-        continue-on-error: true
-        run: |
-          if command -v python3 >/dev/null 2>&1; then
-            python3 - <<'PY'
-          import os, re
-          MAX_SIZE = 1024
-          try:
-              from PIL import Image
-              for root, _, files in os.walk("assets"):
-                  for fn in files:
-                      if fn.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
-                          p = os.path.join(root, fn)
-                          try:
-                              with Image.open(p) as im:
-                                  if im.width > MAX_SIZE or im.height > MAX_SIZE:
-                                      im.thumbnail((MAX_SIZE, MAX_SIZE), Image.Resampling.LANCZOS)
-                                      im.save(p, optimize=True)
-                                      print(f"Resized texture {p} to <= {MAX_SIZE}px")
-                          except Exception as err:
-                              print(f"Skip resize {p}: {err}")
-          except ImportError:
-              print("Pillow unavailable; applying .import size_limit=1024 via Godot ETC2/ASTC VRAM compression")
-          for root, _, files in os.walk("assets"):
-              for fn in files:
-                  if fn.endswith(".import"):
-                      p = os.path.join(root, fn)
-                      txt = open(p, "r", encoding="utf-8", errors="ignore").read()
-                      if 'importer="texture"' in txt:
-                          txt = re.sub(r"compress/mode=\d+", "compress/mode=2", txt)
-                          txt = re.sub(r"compress/high_quality=\w+", "compress/high_quality=false", txt)
-                          txt = re.sub(r"process/size_limit=\d+", f"process/size_limit={MAX_SIZE}", txt)
-                          txt = re.sub(r"mipmaps/generate=\w+", "mipmaps/generate=true", txt)
-                          open(p, "w", encoding="utf-8").write(txt)
+          python3 - <<'PY'
+          import os, struct, zlib
+          png_sig = b"\x89PNG\r\n\x1a\n"
+          def make_png(w, h):
+              raw = b"".join(b"\x00" + b"\x1e\x90\xff\xff" * w for _ in range(h))
+              def chunk(t, d):
+                  return struct.pack("!I", len(d)) + t + d + struct.pack("!I", zlib.crc32(t + d) & 0xffffffff)
+              return png_sig + chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          need_icon = True
+          if os.path.exists("icon.png"):
+              try:
+                  need_icon = os.path.getsize("icon.png") < 512 or open("icon.png", "rb").read(8) != png_sig
+              except Exception:
+                  need_icon = True
+          if need_icon:
+              open("icon.png", "wb").write(make_png(512, 512))
+              print("Generated valid 512x512 icon.png")
           PY
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -keyalg RSA -keysize 2048 -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
           fi
+          mkdir -p build/android
 
-      - name: Import Assets, Apply 1024px ETC2/ASTC & Export Signed Native APK
+      - name: Export Godot 4.3 Android APK
+        id: export
+        uses: firebelley/godot-export@v5.2.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: ./
+          presets_to_export: Android
+          relative_export_path: build/android
+          use_preset_export_path: false
+          archive_output: false
+
+      - name: Verify Exported APK Output
         run: |
-          mkdir -v -p build assets/models
-          timeout 300s godot --headless --import --quit || echo "WARN: initial import completed with warnings (continuing)"
-          if command -v python3 >/dev/null 2>&1; then
-            python3 - <<'PY'
-          import os, re
-          MAX_SIZE = 1024
-          for root, _, files in os.walk("assets"):
-              for fn in files:
-                  if fn.endswith(".import"):
-                      p = os.path.join(root, fn)
-                      t = open(p, "r", encoding="utf-8", errors="ignore").read()
-                      if 'importer="texture"' in t:
-                          t = re.sub(r"compress/mode=\d+", "compress/mode=2", t)
-                          t = re.sub(r"compress/high_quality=\w+", "compress/high_quality=false", t)
-                          t = re.sub(r"process/size_limit=\d+", f"process/size_limit={MAX_SIZE}", t)
-                          t = re.sub(r"mipmaps/generate=\w+", "mipmaps/generate=true", t)
-                          open(p, "w", encoding="utf-8").write(t)
-          PY
+          find build -maxdepth 4 -type f -name "*.apk" -exec ls -lh {} +
+          FIRST_APK="$(find build -type f -name "*.apk" | head -n 1)"
+          if [ -n "$FIRST_APK" ] && [ "$FIRST_APK" != "build/android/game.apk" ]; then
+            cp "$FIRST_APK" build/android/game.apk
           fi
-          timeout 300s godot --headless --import --quit || echo "WARN: second import completed with warnings (continuing)"
-          echo "--- .godot/imported/ verification ---"
-          ls -lh .godot/imported/ | head -n 40 || true
-          echo "Imported files count: $(find .godot/imported -type f 2>/dev/null | wc -l || echo 0)"
-          du -sh .godot/imported/ assets/models/ || true
-          # Resolve real Java SDK and Android SDK filesystem paths and bind directly into Godot editor settings before export
-          JAVA_BIN="$(command -v java || true)"
-          if [ -n "$JAVA_BIN" ]; then
-            REAL_JAVA_PATH="$(dirname "$(dirname "$(readlink -f "$JAVA_BIN")")")"
-          else
-            REAL_JAVA_PATH="${REAL_JAVA_PATH:-${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}}"
-          fi
-          ADB_BIN="$(command -v adb 2>/dev/null || find /usr /opt /root -name "adb" 2>/dev/null | head -n 1 || true)"
-          if [ -n "${ANDROID_HOME:-}" ] && [ -d "${ANDROID_HOME}" ]; then
-            REAL_ANDROID_PATH="${ANDROID_HOME}"
-          elif [ -n "$ADB_BIN" ]; then
-            REAL_ANDROID_PATH="$(dirname "$(dirname "$(readlink -f "$ADB_BIN")")")"
-          else
-            REAL_ANDROID_PATH="${REAL_ANDROID_PATH:-/usr/lib/android-sdk}"
-          fi
-          KS_USER="${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-androiddebugkey}"
-          KS_PASS="${GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD:-android}"
-          mkdir -p ~/.config/godot ~/.local/share/godot
-          cat << EOF > ~/.config/godot/editor_settings-4.3.tres
-          [gd_resource type="EditorSettings" format=3]
+          ls -lh build/android/game.apk
 
-          [resource]
-          export/android/java_sdk_path = "${REAL_JAVA_PATH}"
-          export/android/android_sdk_path = "${REAL_ANDROID_PATH}"
-          export/android/debug_keystore = "${GITHUB_WORKSPACE:-$PWD}/debug.keystore"
-          export/android/debug_keystore_user = "${KS_USER}"
-          export/android/debug_keystore_pass = "${KS_PASS}"
-          EOF
-          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.3.tres
-          cp ~/.config/godot/editor_settings-4.3.tres ~/.config/godot/editor_settings-4.tres
-          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.tres
-          if [ -d "/root" ] && [ "$HOME" != "/root" ]; then
-            mkdir -p /root/.config/godot /root/.local/share/godot
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.3.tres
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.3.tres
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.tres
-            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.tres
-          fi
-          echo "REAL_JAVA_PATH=$REAL_JAVA_PATH | REAL_ANDROID_PATH=$REAL_ANDROID_PATH"
-          cat ~/.config/godot/editor_settings-4.3.tres
-          if ! godot --headless --verbose --export-release "Android" build/game.apk; then
-            echo "WARN: --export-release failed, retrying with --export-debug fallback..."
-            godot --headless --verbose --export-debug "Android" build/game.apk
-          fi
-          ls -lh build/game.apk
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-apk
+          path: build/android/
+          retention-days: 30
 
       - name: Extract Release Version Tag From export_presets.cfg
         id: release_meta
@@ -453,7 +202,7 @@ jobs:
           if os.path.isfile("export_presets.cfg"):
               t = open("export_presets.cfg", "r", encoding="utf-8", errors="ignore").read()
               m_name = re.search(r'^version/name="([^"]+)"', t, re.M)
-              m_code = re.search(r'^version/code=(d+)', t, re.M)
+              m_code = re.search(r'^version/code=(\d+)', t, re.M)
               if m_name:
                   tag_val = "v" + m_name.group(1).strip().lstrip("vV")
               if m_code:
@@ -461,10 +210,8 @@ jobs:
           out_path = os.environ.get("GITHUB_OUTPUT")
           if out_path:
               with open(out_path, "a", encoding="utf-8") as f:
-                  f.write(f"tag_name={tag_val}
-")
-                  f.write(f"version_code={code_val}
-")
+                  f.write(f"tag_name={tag_val}\n")
+                  f.write(f"version_code={code_val}\n")
           print(f"Publishing GitHub Release tag={tag_val} (versionCode={code_val})")
           PY
           else
@@ -472,20 +219,13 @@ jobs:
             echo "version_code=1" >> $GITHUB_OUTPUT
           fi
 
-      - name: Upload Native APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: forza-beamng-open-world-android-apk
-          path: build/game.apk
-          retention-days: 30
-
       - name: Publish Direct Download APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag_name }}
           name: "ForzaBeamNGOpenWorld APK ${{ steps.release_meta.outputs.tag_name }} (build ${{ steps.release_meta.outputs.version_code }})"
-          body: "Signed Android APK ${{ steps.release_meta.outputs.tag_name }} (versionCode ${{ steps.release_meta.outputs.version_code }}) built by Godot Engine 4.3 Cloud CI (OmniGame AI Engine Studio)."
+          body: "Signed Android APK ${{ steps.release_meta.outputs.tag_name }} (versionCode ${{ steps.release_meta.outputs.version_code }}) built by Godot 4.3 + firebelley/godot-export@v5.2.0 (OmniGame AI Engine Studio)."
           make_latest: "true"
-          files: build/game.apk
+          files: build/android/game.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
