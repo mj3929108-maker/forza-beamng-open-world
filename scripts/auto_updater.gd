@@ -1,5 +1,5 @@
 extends Node
-## In-Game OTA Auto-Updater (ForzaBeamNGOpenWorld)
+## In-Game OTA Auto-Updater (محاكاة التطعيس والعالم المفتوح)
 ## Connects to GitHub Releases API on launch and prompts the player to install newer APKs seamlessly.
 
 @export var github_repo: String = "mj3929108-maker/forza-beamng-open-world"
