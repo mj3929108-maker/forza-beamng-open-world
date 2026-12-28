@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Streams large .glb/.gltf assets listed in assets_manifest.json directly inside GitHub Actions CI."""
+"""Streams large .glb/.gltf assets listed in assets_manifest.json directly inside GitHub Actions CI.
+Enforces >= 50KB integrity floor, glTF magic header, retries, and writes assets/models_index.json."""
 import json
 import os
 import shutil
+import time
 import urllib.request
 from pathlib import Path
 
 MANIFEST_CANDIDATES = [Path("assets_manifest.json"), Path("assets/ASSET_MANIFEST.json")]
 TOKEN = os.environ.get("SKETCHFAB_API_TOKEN", "").strip()
 ROOT = Path(".").resolve()
+MODELS_DIR = ROOT / "assets" / "models"
+MIN_GLB_BYTES = 50 * 1024
 
 def is_safe_asset_path(res_path: str) -> Path | None:
     if not isinstance(res_path, str) or not res_path.startswith("res://assets/"):
@@ -25,26 +29,33 @@ def stream_download(url: str, dest: Path, headers: dict | None = None) -> bool:
     if not isinstance(url, str) or not url.startswith("https://"):
         return False
     tmp = dest.with_suffix(dest.suffix + ".part")
-    try:
-        req = urllib.request.Request(url, headers=headers or {"User-Agent": "OmniGame-Godot4-CI/1.0"})
-        with urllib.request.urlopen(req, timeout=180) as resp, open(tmp, "wb") as f:
-            shutil.copyfileobj(resp, f, length=1024 * 1024)
-        if tmp.stat().st_size < 12:
+    min_size = MIN_GLB_BYTES if dest.suffix.lower() == ".glb" else 1024
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=headers or {"User-Agent": "OmniGame-Godot4-CI/1.0"})
+            with urllib.request.urlopen(req, timeout=240) as resp, open(tmp, "wb") as f:
+                shutil.copyfileobj(resp, f, length=1024 * 1024)
+            sz = tmp.stat().st_size
+            if sz < min_size:
+                print(f"[REJECT tiny] {dest.name} ({sz} bytes < {min_size} bytes)")
+                tmp.unlink(missing_ok=True)
+                return False
+            if dest.suffix.lower() == ".glb":
+                with open(tmp, "rb") as f:
+                    if f.read(4) != b"glTF":
+                        print(f"[REJECT header] {dest.name} is not a valid glTF binary")
+                        tmp.unlink(missing_ok=True)
+                        return False
+            tmp.replace(dest)
+            return True
+        except Exception as exc:
+            print(f"Download attempt {attempt + 1} error for {dest}: {exc}")
             tmp.unlink(missing_ok=True)
-            return False
-        if dest.suffix.lower() == ".glb":
-            with open(tmp, "rb") as f:
-                if f.read(4) != b"glTF":
-                    tmp.unlink(missing_ok=True)
-                    return False
-        tmp.replace(dest)
-        return True
-    except Exception as exc:
-        print(f"Download error for {dest}: {exc}")
-        tmp.unlink(missing_ok=True)
-        return False
+            time.sleep(1.5)
+    return False
 
 def main() -> None:
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
     manifest = next((p for p in MANIFEST_CANDIDATES if p.exists()), None)
     if not manifest:
         print("assets_manifest.json not found; skipping remote GLB download.")
@@ -56,20 +67,28 @@ def main() -> None:
     sf_headers = {"Authorization": f"Token {TOKEN}", "User-Agent": "OmniGame-Godot4-CI/1.0"} if TOKEN else {}
 
     downloaded = 0
+    verified_models = []
+    total_bytes = 0
     for item in assets:
         dest = is_safe_asset_path(item.get("targetResPath", ""))
         if not dest:
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if dest.exists() and dest.stat().st_size > 1024:
+        if dest.exists() and dest.stat().st_size >= MIN_GLB_BYTES:
+            sz = dest.stat().st_size
+            total_bytes += sz
+            verified_models.append({"resPath": item.get("targetResPath"), "name": dest.name, "sizeBytes": sz})
             continue
 
         # 1. Prefer direct HTTPS downloadUrl (zero token needed, fast CI streaming)
         direct_url = item.get("downloadUrl") or item.get("url") or ""
         if isinstance(direct_url, str) and direct_url.startswith("https://"):
             if stream_download(direct_url, dest):
+                sz = dest.stat().st_size
                 downloaded += 1
-                print(f"[OK direct] {dest.name} ({dest.stat().st_size} bytes)")
+                total_bytes += sz
+                verified_models.append({"resPath": item.get("targetResPath"), "name": dest.name, "sizeBytes": sz})
+                print(f"[OK direct] {dest.name} ({sz / (1024 * 1024):.2f} MB)")
                 continue
 
         # 2. Fallback to Sketchfab API v3 using UID + fallbackUids when secret token is available
@@ -83,13 +102,20 @@ def main() -> None:
                         payload = json.loads(resp.read().decode("utf-8"))
                     glb_url = (payload.get("glb") or {}).get("url")
                     if glb_url and stream_download(glb_url, dest):
+                        sz = dest.stat().st_size
                         downloaded += 1
-                        print(f"[OK sketchfab] {dest.name} ({dest.stat().st_size} bytes)")
+                        total_bytes += sz
+                        verified_models.append({"resPath": item.get("targetResPath"), "name": dest.name, "sizeBytes": sz})
+                        print(f"[OK sketchfab] {dest.name} ({sz / (1024 * 1024):.2f} MB)")
                         break
                 except Exception as exc:
                     print(f"[SKIP] {uid}: {exc}")
 
-    print(f"Asset streaming complete: {downloaded} GLB files downloaded directly in CI.")
+    (MODELS_DIR.parent / "models_index.json").write_text(
+        json.dumps({"totalModels": len(verified_models), "totalBytes": total_bytes, "models": verified_models}, indent=2),
+        encoding="utf-8",
+    )
+    print(f"Asset streaming complete: {downloaded} downloaded, {len(verified_models)} verified ({total_bytes / (1024 * 1024):.2f} MB total).")
 
 if __name__ == "__main__":
     main()

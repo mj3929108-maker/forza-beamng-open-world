@@ -175,28 +175,80 @@ jobs:
           PY
           fi
 
-      - name: Quarantine Corrupt GLB Assets Before Import
+      - name: Verify & Quarantine Corrupt or Tiny GLB Assets (< 50KB)
         continue-on-error: true
         run: |
+          mkdir -p assets/models
           if command -v python3 >/dev/null 2>&1; then
             python3 - <<'PY'
-          import os
+          import json, os
+          from pathlib import Path
+          MIN_BYTES = 50 * 1024
           removed = 0
+          verified = []
+          total_bytes = 0
           for root, _, files in os.walk("assets"):
-              for fn in files:
+              for fn in sorted(files):
                   if fn.lower().endswith(".glb"):
                       p = os.path.join(root, fn)
                       try:
                           sz = os.path.getsize(p)
                           with open(p, "rb") as f:
                               magic = f.read(4)
-                          if sz < 12 or magic != b"glTF":
+                          if sz < MIN_BYTES or magic != b"glTF":
                               os.remove(p)
                               removed += 1
-                              print(f"Quarantined corrupt GLB: {p} (size={sz}, magic={magic!r})")
+                              print(f"Quarantined invalid/tiny GLB (<50KB): {p} (size={sz}, magic={magic!r})")
+                          else:
+                              total_bytes += sz
+                              rel = p.replace("\\", "/")
+                              verified.append({"resPath": f"res://{rel}", "sizeBytes": sz, "name": fn})
                       except Exception as err:
                           print(f"Skip check {p}: {err}")
-          print(f"GLB integrity check complete (quarantined={removed})")
+          Path("assets/models_index.json").write_text(
+              json.dumps({"totalModels": len(verified), "totalBytes": total_bytes, "models": verified}, indent=2),
+              encoding="utf-8",
+          )
+          print(f"Verified GLBs (>=50KB): {len(verified)} files, {total_bytes / (1024 * 1024):.2f} MB (quarantined={removed})")
+          PY
+          fi
+          echo "--- assets/models/ listing ---"
+          ls -lh assets/models/ || true
+          du -sh assets/models/ || true
+
+      - name: Prune Only Missing GLB ExtResources Before Godot Import
+        continue-on-error: true
+        run: |
+          if command -v python3 >/dev/null 2>&1; then
+            python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          removed_refs = 0
+          for root, _, files in os.walk("."):
+              if ".godot" in root or ".git" in root:
+                  continue
+              for fn in files:
+                  if not fn.endswith(".tscn"):
+                      continue
+                  p = Path(root) / fn
+                  text = p.read_text(encoding="utf-8", errors="ignore")
+                  dead_ids = []
+                  ext_pat = re.compile(r'^\[ext_resource\s+type="PackedScene"\s+path="(res://assets/[^"]+\.glb)"\s+id="([^"]+)"\]\s*$', re.M)
+                  for m in ext_pat.finditer(text):
+                      rel = m.group(1).replace("res://", "")
+                      if not os.path.isfile(rel) or os.path.getsize(rel) < 50 * 1024:
+                          dead_ids.append((m.group(0), m.group(2), rel))
+                  if not dead_ids:
+                      continue
+                  for line, eid, rel in dead_ids:
+                      text = text.replace(line + "\n", "").replace(line, "")
+                      node_pat = re.compile(r'\[node\s+[^\]]*instance=ExtResource\("' + re.escape(eid) + r'"\)[^\]]*\](?:\n(?!\[).*)*', re.M)
+                      text = node_pat.sub("", text)
+                      removed_refs += 1
+                      print(f"Pruned missing GLB ref in {p}: {rel}")
+                  text = re.sub(r'\n{3,}', '\n\n', text)
+                  p.write_text(text, encoding="utf-8")
+          print(f"Dead GLB reference cleanup done (pruned={removed_refs})")
           PY
           fi
 
@@ -256,8 +308,8 @@ jobs:
 
       - name: Import Assets, Apply 1024px ETC2/ASTC & Export Signed Native APK
         run: |
-          mkdir -v -p build
-          timeout 60s godot --headless --import --quit || echo "WARN: initial import completed with warnings (continuing)"
+          mkdir -v -p build assets/models
+          timeout 300s godot --headless --import --quit || echo "WARN: initial import completed with warnings (continuing)"
           if command -v python3 >/dev/null 2>&1; then
             python3 - <<'PY'
           import os, re
@@ -275,7 +327,11 @@ jobs:
                           open(p, "w", encoding="utf-8").write(t)
           PY
           fi
-          timeout 60s godot --headless --import --quit || echo "WARN: second import completed with warnings (continuing)"
+          timeout 300s godot --headless --import --quit || echo "WARN: second import completed with warnings (continuing)"
+          echo "--- .godot/imported/ verification ---"
+          ls -lh .godot/imported/ | head -n 40 || true
+          echo "Imported files count: $(find .godot/imported -type f 2>/dev/null | wc -l || echo 0)"
+          du -sh .godot/imported/ assets/models/ || true
           # Link container's pre-wired JAVA_HOME and ANDROID_HOME directly into Godot editor settings before export
           KS_USER="${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-androiddebugkey}"
           KS_PASS="${GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD:-android}"

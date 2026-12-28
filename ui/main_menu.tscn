@@ -1,0 +1,228 @@
+[gd_scene load_steps=7 format=3 uid="uid://omnimainmenu4"]
+
+[ext_resource type="Script" path="res://scripts/main_menu_controller.gd" id="1_menu"]
+
+[sub_resource type="Environment" id="Env_menu"]
+background_mode = 1
+background_color = Color(0.027, 0.039, 0.071, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.62, 0.72, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.027, 0.039, 0.071, 1)
+fog_density = 0.008
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.067, 0.094, 0.153, 1)
+metallic = 0.72
+roughness = 0.22
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(90, 90)
+
+[sub_resource type="StandardMaterial3D" id="Mat_stage"]
+albedo_color = Color(0.961, 0.620, 0.043, 1)
+metallic = 0.8
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_turntable"]
+top_radius = 3.6
+bottom_radius = 3.9
+height = 0.18
+radial_segments = 48
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1_menu")
+showcase_mode = "turntable_garage"
+menu_style_id = "auto_garage_showroom"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_menu")
+
+[node name="ShowroomFloor" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_floor")
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="TurntableStage" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+material_override = SubResource("Mat_stage")
+mesh = SubResource("CylinderMesh_turntable")
+
+[node name="ShowcaseAnchor" type="Node3D" parent="TurntableStage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+
+[node name="KeySpotLight" type="SpotLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 4.5, 6.2, 5.2)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 3.4
+shadow_enabled = true
+spot_range = 24.0
+spot_angle = 42.0
+
+[node name="RimSpotLight" type="SpotLight3D" parent="."]
+transform = Transform3D(-0.866, 0.25, -0.433, 0, 0.866, 0.5, 0.5, 0.433, -0.75, -5.0, 4.8, -5.5)
+light_color = Color(0.220, 0.741, 0.973, 1)
+light_energy = 2.6
+spot_range = 22.0
+spot_angle = 46.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.9, -0.25, 0.35, 0, 0.82, 0.57, -0.43, -0.51, 0.74, 0, 8, 0)
+light_energy = 0.72
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.94, -0.07, 0.33, 0, 0.98, 0.2, -0.34, -0.19, 0.92, 3.4, 2.25, 6.4)
+current = true
+fov = 48.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopHeader" type="PanelContainer" parent="CanvasLayer/Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 112.0
+grow_horizontal = 2
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/Root/TopHeader"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/Root/TopHeader/VBox"]
+layout_mode = 2
+text = "محاكاة التطعيس والعالم المفتوح"
+theme_override_colors/font_color = Color(0.973, 0.980, 0.988, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="TaglineLabel" type="Label" parent="CanvasLayer/Root/TopHeader/VBox"]
+layout_mode = 2
+text = "اختر موترك، عدّل اللون، وانطلق في التطعيس والفيزياء الواقعية"
+theme_override_colors/font_color = Color(0.961, 0.620, 0.043, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="TabsLabel" type="Label" parent="CanvasLayer/Root/TopHeader/VBox"]
+layout_mode = 2
+text = "السيارات  •  الألوان  •  الخرائط"
+theme_override_colors/font_color = Color(0.220, 0.741, 0.973, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="BottomPanel" type="PanelContainer" parent="CanvasLayer/Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -210.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/Root/BottomPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SelectionRow" type="HBoxContainer" parent="CanvasLayer/Root/BottomPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PrevPrimaryBtn" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/SelectionRow"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+text = "◀ السيارة السابقة"
+
+[node name="PrimaryNameLabel" type="Label" parent="CanvasLayer/Root/BottomPanel/VBox/SelectionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+text = "محاكاة التطعيس والعالم المفتوح"
+theme_override_colors/font_color = Color(0.973, 0.980, 0.988, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="NextPrimaryBtn" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/SelectionRow"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+text = "السيارة التالية ▶"
+
+[node name="MapWeaponRow" type="HBoxContainer" parent="CanvasLayer/Root/BottomPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SwitchMapBtn" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/MapWeaponRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+text = "🗺️ الخريطة: ساحة التجارب الفيزيائية"
+
+[node name="SwitchWeaponBtn" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/MapWeaponRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 42)
+text = "🎨 تغيير الطلاء"
+
+[node name="PaintRow" type="HBoxContainer" parent="CanvasLayer/Root/BottomPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+visible = true
+
+[node name="PaintBtn_0" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/PaintRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " "
+modulate = Color(0.961, 0.620, 0.043, 1)
+metadata/paint_hex = "#f59e0b"
+
+[node name="PaintBtn_1" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/PaintRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " "
+modulate = Color(0.863, 0.149, 0.149, 1)
+metadata/paint_hex = "#dc2626"
+
+[node name="PaintBtn_2" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/PaintRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " "
+modulate = Color(0.973, 0.980, 0.988, 1)
+metadata/paint_hex = "#f8fafc"
+
+[node name="PaintBtn_3" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/PaintRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " "
+modulate = Color(0.067, 0.094, 0.153, 1)
+metadata/paint_hex = "#111827"
+
+[node name="PaintBtn_4" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/PaintRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " "
+modulate = Color(0.145, 0.388, 0.922, 1)
+metadata/paint_hex = "#2563eb"
+
+[node name="PaintBtn_5" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox/PaintRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " "
+modulate = Color(0.063, 0.725, 0.506, 1)
+metadata/paint_hex = "#10b981"
+
+[node name="StartPlayBtn" type="Button" parent="CanvasLayer/Root/BottomPanel/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "▶ انطلق إلى الحلبة"
+modulate = Color(0.961, 0.620, 0.043, 1)
