@@ -1,0 +1,525 @@
+{
+  "generatedAt": "2026-12-27T20:05:47.837Z",
+  "targetEngine": "Godot 4.3 Mobile",
+  "totalAssets": 19,
+  "assets": [
+    {
+      "id": "sk_00c4aa34478b492bafa37bd198587d14",
+      "queryId": "map_city",
+      "name": "City map free",
+      "author": "Katydid",
+      "source": "sketchfab",
+      "uid": "00c4aa34478b492bafa37bd198587d14",
+      "fallbackUids": [
+        "2880a251b89e4f0dba4e4c5ae161c0c4",
+        "f89770493e1649e4beca376209ca5bd9",
+        "d86d86d99991483c87339637d16401a7"
+      ],
+      "vertexCount": 139288,
+      "faceCount": 246358,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-00c4aa34478b492bafa37bd198587d14",
+      "embedUrl": "https://sketchfab.com/models/00c4aa34478b492bafa37bd198587d14/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/00c4aa34478b492bafa37bd198587d14/thumbnails/64ad7ab8fec0410797a74a39abf2f6dd/4e31b1022de64fcab8dcae1747601322.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/map_city.glb",
+      "boundingBoxMeters": {
+        "x": 88,
+        "y": 80,
+        "z": 144
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "environment",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_f0684dc0aec840c7b82669f207be45b0",
+      "queryId": "map_arena",
+      "name": "Beech forest roots - LP PBR Game ready",
+      "author": "Treehouse Scans",
+      "source": "sketchfab",
+      "uid": "f0684dc0aec840c7b82669f207be45b0",
+      "fallbackUids": [
+        "ec178b39b6da429ea8d5a26f0981be77"
+      ],
+      "vertexCount": 1738,
+      "faceCount": 3346,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-f0684dc0aec840c7b82669f207be45b0",
+      "embedUrl": "https://sketchfab.com/models/f0684dc0aec840c7b82669f207be45b0/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/f0684dc0aec840c7b82669f207be45b0/thumbnails/99da420895d541568f496b0d01448fca/8410f7ac1ac343a4971b24926673e45b.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/map_arena.glb",
+      "boundingBoxMeters": {
+        "x": 55,
+        "y": 50,
+        "z": 90
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "environment",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_9a6275c2f65e40ca9ea065e0fc3cd143",
+      "queryId": "char_human",
+      "name": "THREE EYES MAN",
+      "author": "Nagarjuna",
+      "source": "sketchfab",
+      "uid": "9a6275c2f65e40ca9ea065e0fc3cd143",
+      "fallbackUids": [],
+      "vertexCount": 175526,
+      "faceCount": 346892,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-9a6275c2f65e40ca9ea065e0fc3cd143",
+      "embedUrl": "https://sketchfab.com/models/9a6275c2f65e40ca9ea065e0fc3cd143/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/9a6275c2f65e40ca9ea065e0fc3cd143/thumbnails/ff02365f322f4976a66ca4c0f2bd2b53/0b6c8557cd9a4faf86936143dcd99624.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/char_human.glb",
+      "boundingBoxMeters": {
+        "x": 1.98,
+        "y": 1.8,
+        "z": 3.24
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "character",
+      "isCrowdCharacter": true
+    },
+    {
+      "id": "sk_npc_6a2ad3c3a74440c3809c0644d39b24b8",
+      "queryId": "npc_civilian_m2",
+      "name": "Sci-Fi Character - Dragon Warrior (Futuristic)",
+      "author": "Spooky Iluha",
+      "source": "sketchfab",
+      "uid": "6a2ad3c3a74440c3809c0644d39b24b8",
+      "fallbackUids": [
+        "d575463966684b09a01e8a265622bc22"
+      ],
+      "vertexCount": 50445,
+      "faceCount": 96184,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-6a2ad3c3a74440c3809c0644d39b24b8",
+      "embedUrl": "https://sketchfab.com/models/6a2ad3c3a74440c3809c0644d39b24b8/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/6a2ad3c3a74440c3809c0644d39b24b8/thumbnails/ccc7d34224c34a20ae578efa19d8f860/2cba0d0938b84d429d09351cfd4f3dd5.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/characters/npc_civilian_m2_2.glb",
+      "boundingBoxMeters": {
+        "x": 0.65,
+        "y": 1.78,
+        "z": 0.5
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution-NonCommercial",
+      "category": "character",
+      "isCrowdCharacter": true
+    },
+    {
+      "id": "sk_npc_f346fbd5280c40348c269f167c797220",
+      "queryId": "npc_civilian_f1",
+      "name": "Animated Female Fighter 3D Model – Rigged & Game",
+      "author": "Maryapro",
+      "source": "sketchfab",
+      "uid": "f346fbd5280c40348c269f167c797220",
+      "fallbackUids": [],
+      "vertexCount": 17596,
+      "faceCount": 31758,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-f346fbd5280c40348c269f167c797220",
+      "embedUrl": "https://sketchfab.com/models/f346fbd5280c40348c269f167c797220/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/f346fbd5280c40348c269f167c797220/thumbnails/9c16469d2bd741f593546d8a93ae5077/cd0478f7271245e2977fb5ac0c9ba2e8.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/characters/npc_civilian_f1_3.glb",
+      "boundingBoxMeters": {
+        "x": 0.65,
+        "y": 1.78,
+        "z": 0.5
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "character",
+      "isCrowdCharacter": true
+    },
+    {
+      "id": "sk_npc_148bfb493e3047b9a593695688ed10ce",
+      "queryId": "npc_civilian_m1",
+      "name": "Creepy Village Man - Horror Character",
+      "author": "atomizr",
+      "source": "sketchfab",
+      "uid": "148bfb493e3047b9a593695688ed10ce",
+      "fallbackUids": [],
+      "vertexCount": 6068,
+      "faceCount": 12132,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-148bfb493e3047b9a593695688ed10ce",
+      "embedUrl": "https://sketchfab.com/models/148bfb493e3047b9a593695688ed10ce/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/148bfb493e3047b9a593695688ed10ce/thumbnails/9db72867f7b34a88a0d32bd4a84f9d54/a714b52495ed4ca3ac59f002bd14e3c7.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/characters/npc_civilian_m1_4.glb",
+      "boundingBoxMeters": {
+        "x": 0.65,
+        "y": 1.78,
+        "z": 0.5
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "character",
+      "isCrowdCharacter": true
+    },
+    {
+      "id": "sk_npc_a5909d9df5e74f5bade9676827cc1a0f",
+      "queryId": "npc_soldier",
+      "name": "A black stone grenade launcher (Alan Wake)",
+      "author": "Nedotyopa",
+      "source": "sketchfab",
+      "uid": "a5909d9df5e74f5bade9676827cc1a0f",
+      "fallbackUids": [
+        "5611efc5c94b4f0782e326f9b00d3db7",
+        "414ae875fbcf4a00b3211fd7844623e9"
+      ],
+      "vertexCount": 18129,
+      "faceCount": 33687,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-a5909d9df5e74f5bade9676827cc1a0f",
+      "embedUrl": "https://sketchfab.com/models/a5909d9df5e74f5bade9676827cc1a0f/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/a5909d9df5e74f5bade9676827cc1a0f/thumbnails/fce08b42a79b4ebebc8515c61e1b8a56/162365d59a4e432aa91573e7f5d26483.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/characters/npc_soldier_5.glb",
+      "boundingBoxMeters": {
+        "x": 0.65,
+        "y": 1.78,
+        "z": 0.5
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "character",
+      "isCrowdCharacter": true
+    },
+    {
+      "id": "sk_53dfe733a62a4a419a7e50ae1f58b54f",
+      "queryId": "car_corolla",
+      "name": "2009 Skoda Superb",
+      "author": "BHP3D",
+      "source": "sketchfab",
+      "uid": "53dfe733a62a4a419a7e50ae1f58b54f",
+      "fallbackUids": [],
+      "vertexCount": 306227,
+      "faceCount": 593699,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-53dfe733a62a4a419a7e50ae1f58b54f",
+      "embedUrl": "https://sketchfab.com/models/53dfe733a62a4a419a7e50ae1f58b54f/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/53dfe733a62a4a419a7e50ae1f58b54f/thumbnails/958b5233edeb476d83df7b3690a1c73d/cab1f4912b944128a3326e4b7224ff96.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/car_corolla.glb",
+      "boundingBoxMeters": {
+        "x": 1.59,
+        "y": 1.45,
+        "z": 2.61
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "vehicle",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_19bddfff01ed44e4928df88ce4d9474b",
+      "queryId": "car_accord",
+      "name": "Classic 1960s British sports car",
+      "author": "CGDELUXE",
+      "source": "sketchfab",
+      "uid": "19bddfff01ed44e4928df88ce4d9474b",
+      "fallbackUids": [
+        "e668437afccf4896aa1d2aac8a2daca2",
+        "c0f6b70538fc4864816239c764cf6dc7",
+        "b1b998ecd48645ee87db498e663b31a6"
+      ],
+      "vertexCount": 209775,
+      "faceCount": 419705,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-19bddfff01ed44e4928df88ce4d9474b",
+      "embedUrl": "https://sketchfab.com/models/19bddfff01ed44e4928df88ce4d9474b/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/19bddfff01ed44e4928df88ce4d9474b/thumbnails/846aaeba6f5c4c41ae0cb3c1bd5f15e5/75675f1cf69c457c9757a2c0dd09e3fa.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/car_accord.glb",
+      "boundingBoxMeters": {
+        "x": 1.54,
+        "y": 1.4,
+        "z": 2.52
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "vehicle",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_37903ca457a54f6db65574b043fedb4a",
+      "queryId": "car_prado",
+      "name": "SUV-style vehicle with roof equipment",
+      "author": "darcocalno",
+      "source": "sketchfab",
+      "uid": "37903ca457a54f6db65574b043fedb4a",
+      "fallbackUids": [
+        "3216a810e6c94294a2c5207ea62e8d58",
+        "d1ad9558fe5743e48d3b5ff8625f497d",
+        "e0aec450be8e45ab888613b3a44d26a6"
+      ],
+      "vertexCount": 17807,
+      "faceCount": 35626,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-37903ca457a54f6db65574b043fedb4a",
+      "embedUrl": "https://sketchfab.com/models/37903ca457a54f6db65574b043fedb4a/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/37903ca457a54f6db65574b043fedb4a/thumbnails/6841d2a38f39424bb15a289790220e0d/bb88a0cffa884514af8a4f6ee7e335e7.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/car_prado.glb",
+      "boundingBoxMeters": {
+        "x": 2.09,
+        "y": 1.9,
+        "z": 3.42
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "vehicle",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_bccc8a5292b5417182e5f348a2d94d41",
+      "queryId": "car_hilux",
+      "name": "Tesla Cybertruck – Realistic GLB 3D Model",
+      "author": "dimenxioner.com",
+      "source": "sketchfab",
+      "uid": "bccc8a5292b5417182e5f348a2d94d41",
+      "fallbackUids": [],
+      "vertexCount": 5440,
+      "faceCount": 10896,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-bccc8a5292b5417182e5f348a2d94d41",
+      "embedUrl": "https://sketchfab.com/models/bccc8a5292b5417182e5f348a2d94d41/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/bccc8a5292b5417182e5f348a2d94d41/thumbnails/4c95839f03654b53ac0edc78d97df957/e30d353c8e3d4e399f9e4cb0fce64883.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/car_hilux.glb",
+      "boundingBoxMeters": {
+        "x": 1.98,
+        "y": 1.8,
+        "z": 3.24
+      },
+      "normalizedScale": 1,
+      "license": "Free Standard",
+      "category": "vehicle",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_3216a810e6c94294a2c5207ea62e8d58",
+      "queryId": "car_landcruiser",
+      "name": "jeep",
+      "author": "golukumar",
+      "source": "sketchfab",
+      "uid": "3216a810e6c94294a2c5207ea62e8d58",
+      "fallbackUids": [
+        "d1ad9558fe5743e48d3b5ff8625f497d",
+        "c7ed552136b14e6abe278fe634e0917d",
+        "bab77902c638427bb85e68b6762a481f"
+      ],
+      "vertexCount": 12065,
+      "faceCount": 18803,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-3216a810e6c94294a2c5207ea62e8d58",
+      "embedUrl": "https://sketchfab.com/models/3216a810e6c94294a2c5207ea62e8d58/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/3216a810e6c94294a2c5207ea62e8d58/thumbnails/161f9dbbf68e45529958a24f3ec8451c/a90ac2f7c20f4960acd73d1b2c08e49b.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/car_landcruiser.glb",
+      "boundingBoxMeters": {
+        "x": 2.09,
+        "y": 1.9,
+        "z": 3.42
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "vehicle",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_d1ad9558fe5743e48d3b5ff8625f497d",
+      "queryId": "car_fortuner",
+      "name": "Nissan Juke 2023 Red SUV | High-Detail 3D Model",
+      "author": "Sksatyam",
+      "source": "sketchfab",
+      "uid": "d1ad9558fe5743e48d3b5ff8625f497d",
+      "fallbackUids": [
+        "e0aec450be8e45ab888613b3a44d26a6",
+        "b39f6aaeb97549afb76a44375e93245b",
+        "19b39a4ee12442078c7c79c52118e01f"
+      ],
+      "vertexCount": 792256,
+      "faceCount": 1507186,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-d1ad9558fe5743e48d3b5ff8625f497d",
+      "embedUrl": "https://sketchfab.com/models/d1ad9558fe5743e48d3b5ff8625f497d/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/d1ad9558fe5743e48d3b5ff8625f497d/thumbnails/f412eca998db4605a3b8ea25d6291bcd/87c236bb5741433d90c9e0ec5181c77f.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/car_fortuner.glb",
+      "boundingBoxMeters": {
+        "x": 1.98,
+        "y": 1.8,
+        "z": 3.24
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "vehicle",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_45b227092fbe42edad4162d5eff5dc65",
+      "queryId": "car_patrol",
+      "name": "City at night",
+      "author": "Katydid",
+      "source": "sketchfab",
+      "uid": "45b227092fbe42edad4162d5eff5dc65",
+      "fallbackUids": [
+        "f2820c06096d4f4196648551114f4c74",
+        "530ada56ac7647dfafa936cd367e5f10",
+        "7355e04f94ff4f3a8d697e39feb2a66b"
+      ],
+      "vertexCount": 16469,
+      "faceCount": 15256,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-45b227092fbe42edad4162d5eff5dc65",
+      "embedUrl": "https://sketchfab.com/models/45b227092fbe42edad4162d5eff5dc65/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/45b227092fbe42edad4162d5eff5dc65/thumbnails/811bddf4c89845d79dca53576a88922a/5e6eb16baa4a43a0abe806096156fada.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/car_patrol.glb",
+      "boundingBoxMeters": {
+        "x": 2.15,
+        "y": 1.95,
+        "z": 3.51
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution-NonCommercial",
+      "category": "vehicle",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_77f67182cd8b40b1a4354e101eb0fad5",
+      "queryId": "core_palm_tree",
+      "name": "HP Laptop",
+      "author": "Panda",
+      "source": "sketchfab",
+      "uid": "77f67182cd8b40b1a4354e101eb0fad5",
+      "fallbackUids": [],
+      "vertexCount": 29409,
+      "faceCount": 54501,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-77f67182cd8b40b1a4354e101eb0fad5",
+      "embedUrl": "https://sketchfab.com/models/77f67182cd8b40b1a4354e101eb0fad5/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/77f67182cd8b40b1a4354e101eb0fad5/thumbnails/c54578ce4d1949639e9c962223134284/d7ab101120924a4388b6802ad4bc96e4.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/world_tree.glb",
+      "boundingBoxMeters": {
+        "x": 7.04,
+        "y": 6.4,
+        "z": 11.52
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "environment",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_e7778771c06d4705a80cccb23a471d5c",
+      "queryId": "map_desert",
+      "name": "Rock (17)",
+      "author": "mohamedhussien",
+      "source": "sketchfab",
+      "uid": "e7778771c06d4705a80cccb23a471d5c",
+      "fallbackUids": [
+        "f4f983f89c6f4b10a54ebb0a30787e56",
+        "693dae21edda436694432530f8317506",
+        "052113334adc4ba4bc85b50661a90edc"
+      ],
+      "vertexCount": 20000,
+      "faceCount": 40000,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-e7778771c06d4705a80cccb23a471d5c",
+      "embedUrl": "https://sketchfab.com/models/e7778771c06d4705a80cccb23a471d5c/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/e7778771c06d4705a80cccb23a471d5c/thumbnails/d8af395002cf4e6eaed1b618cc7643f0/80c7b5b9379c4160b0423f35b19b1030.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/map_desert.glb",
+      "boundingBoxMeters": {
+        "x": 110,
+        "y": 100,
+        "z": 180
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "environment",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_5a9e087fbd3a4ae79b4c51d6279f0466",
+      "queryId": "core_building_house",
+      "name": "American vintage house ( with interior )",
+      "author": "Katydid",
+      "source": "sketchfab",
+      "uid": "5a9e087fbd3a4ae79b4c51d6279f0466",
+      "fallbackUids": [
+        "45b227092fbe42edad4162d5eff5dc65",
+        "ee89047544fe4141b9ae33e4e1898b45",
+        "2880a251b89e4f0dba4e4c5ae161c0c4"
+      ],
+      "vertexCount": 47120,
+      "faceCount": 45788,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-5a9e087fbd3a4ae79b4c51d6279f0466",
+      "embedUrl": "https://sketchfab.com/models/5a9e087fbd3a4ae79b4c51d6279f0466/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/5a9e087fbd3a4ae79b4c51d6279f0466/thumbnails/6142bde2c90143a8a43384e42ac1b978/0803285bbe5b4abd9572f7d1b6716c94.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/world_building.glb",
+      "boundingBoxMeters": {
+        "x": 6.82,
+        "y": 6.2,
+        "z": 11.16
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution-NonCommercial",
+      "category": "environment",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_f4f983f89c6f4b10a54ebb0a30787e56",
+      "queryId": "map_mountains",
+      "name": "Rock (6)",
+      "author": "mohamedhussien",
+      "source": "sketchfab",
+      "uid": "f4f983f89c6f4b10a54ebb0a30787e56",
+      "fallbackUids": [
+        "693dae21edda436694432530f8317506",
+        "052113334adc4ba4bc85b50661a90edc",
+        "685379b5f6f149c7a06fc08b40a3e898"
+      ],
+      "vertexCount": 20006,
+      "faceCount": 40000,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-f4f983f89c6f4b10a54ebb0a30787e56",
+      "embedUrl": "https://sketchfab.com/models/f4f983f89c6f4b10a54ebb0a30787e56/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/f4f983f89c6f4b10a54ebb0a30787e56/thumbnails/0e17bdc4c66947998da5fff389c24eb4/9da35f3932084bd1b1459f04c2964280.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/map_mountains.glb",
+      "boundingBoxMeters": {
+        "x": 165,
+        "y": 150,
+        "z": 270
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "environment",
+      "isCrowdCharacter": false
+    },
+    {
+      "id": "sk_b7767a8fdb6a4bfea7f97d7368eb32e2",
+      "queryId": "ui_buttons",
+      "name": "Gameboy V2",
+      "author": "Venesius Pratama",
+      "source": "sketchfab",
+      "uid": "b7767a8fdb6a4bfea7f97d7368eb32e2",
+      "fallbackUids": [],
+      "vertexCount": 44358,
+      "faceCount": 85476,
+      "viewerUrl": "https://sketchfab.com/3d-models/none-b7767a8fdb6a4bfea7f97d7368eb32e2",
+      "embedUrl": "https://sketchfab.com/models/b7767a8fdb6a4bfea7f97d7368eb32e2/embed?autostart=0&ui_theme=dark",
+      "thumbnailUrl": "https://media.sketchfab.com/models/b7767a8fdb6a4bfea7f97d7368eb32e2/thumbnails/77adbae5022a4d4d9e6902a53eec8eae/17b8f4f8fbf244ce84f8515f83ef7f1b.jpeg",
+      "downloadable": true,
+      "targetResPath": "res://assets/models/ui_buttons.glb",
+      "boundingBoxMeters": {
+        "x": 0.55,
+        "y": 0.5,
+        "z": 0.9
+      },
+      "normalizedScale": 1,
+      "license": "CC Attribution",
+      "category": "prop",
+      "isCrowdCharacter": false
+    }
+  ]
+}

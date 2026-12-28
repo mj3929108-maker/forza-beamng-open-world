@@ -1,0 +1,102 @@
+[gd_scene load_steps=2 format=3 uid="uid://omnihud4"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_btn"]
+radius = 44.0
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+
+[node name="SafeMargin" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="SafeMargin"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 360.0
+offset_bottom = 54.0
+text = "محاكاة التطعيس والعالم المفتوح"
+
+[node name="StatusLabel" type="Label" parent="SafeMargin"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 360.0
+offset_bottom = 82.0
+text = "FPS: 60 | Landscape"
+
+[node name="ControlsRoot" type="Node2D" parent="."]
+
+[node name="SteerLeftBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(70, 540)
+scale = Vector2(1.00, 1.00)
+action = "steer_left"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="SteerRightBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(210, 540)
+scale = Vector2(1.00, 1.00)
+action = "steer_right"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="AccelerateBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(1140, 500)
+scale = Vector2(1.20, 1.20)
+action = "accelerate"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="BrakeBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(1020, 550)
+scale = Vector2(1.00, 1.00)
+action = "brake"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="GearUpBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(1140, 370)
+scale = Vector2(0.85, 0.85)
+action = "gear_up"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="GearDownBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(1040, 370)
+scale = Vector2(0.85, 0.85)
+action = "gear_down"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="DiffLockBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(70, 410)
+scale = Vector2(0.85, 0.85)
+action = "toggle_diff_lock"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="WinchBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(180, 410)
+scale = Vector2(0.85, 0.85)
+action = "winch_toggle"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="HeadlightsBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(290, 410)
+scale = Vector2(0.82, 0.82)
+action = "toggle_headlights"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")
+
+[node name="HornBtn" type="TouchScreenButton" parent="ControlsRoot"]
+position = Vector2(385, 410)
+scale = Vector2(0.82, 0.82)
+action = "horn"
+visibility_mode = 1
+shape = SubResource("CircleShape2D_btn")

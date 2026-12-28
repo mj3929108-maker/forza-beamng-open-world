@@ -1,0 +1,78 @@
+name: Build Godot 4 Signed Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export-android:
+    name: Export Signed Native APK
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    env:
+      GODOT_VERSION: 4.3
+      EXPORT_PATH: build/game.apk
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot Android Export Templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates
+          if [ -d "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ] && [ ! -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
+            ln -s "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          fi
+
+      - name: Generate Android Debug Keystore (Auto-Signing)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_BASE64 }}
+          KEYSTORE_USER: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_USER }}
+          KEYSTORE_PASS: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > debug.keystore
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$PWD/debug.keystore" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=${KEYSTORE_USER:-androiddebugkey}" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${KEYSTORE_PASS:-android}" >> $GITHUB_ENV
+          elif [ ! -f debug.keystore ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          fi
+          ls -la debug.keystore
+
+      - name: Fetch Real High-Poly GLB Assets from Sketchfab
+        env:
+          SKETCHFAB_API_TOKEN: ${{ secrets.SKETCHFAB_API_TOKEN }}
+        run: |
+          if command -v python3 >/dev/null 2>&1; then
+            python3 scripts/fetch_assets_ci.py || true
+          fi
+
+      - name: Import Assets & Export Signed Native APK
+        run: |
+          mkdir -v -p build
+          timeout 60s godot --headless --import --quit || true
+          godot --headless --export-debug "Android" build/game.apk
+          ls -lh build/game.apk
+
+      - name: Upload Native APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: forza-beamng-open-world-android-apk
+          path: build/game.apk
+          retention-days: 30
+
+      - name: Publish Direct Download APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: "ForzaBeamNGOpenWorld APK v1.0.${{ github.run_number }}"
+          body: "Signed Android APK built by Godot Engine 4.3 Cloud CI (OmniGame AI Engine Studio)."
+          make_latest: "true"
+          files: build/game.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
