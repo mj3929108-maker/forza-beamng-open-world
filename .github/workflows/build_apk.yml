@@ -21,52 +21,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17 (Temurin)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Resolve JAVA_HOME, ANDROID_HOME & ANDROID_SDK_ROOT
-        run: |
-          JAVA_DIR="${JAVA_HOME:-}"
-          if [ -z "$JAVA_DIR" ] || [ ! -d "$JAVA_DIR/bin" ]; then
-            if command -v javac >/dev/null 2>&1; then
-              JAVA_DIR="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
-            elif command -v java >/dev/null 2>&1; then
-              JAVA_DIR="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
-            fi
-          fi
-          ANDROID_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [ -z "$ANDROID_DIR" ] || [ ! -d "$ANDROID_DIR" ]; then
-            for CAND in "/usr/lib/android-sdk" "/opt/android-sdk" "/usr/local/lib/android/sdk" "/android-sdk" "$HOME/Android/Sdk"; do
-              if [ -d "$CAND" ]; then
-                ANDROID_DIR="$CAND"
-                break
-              fi
-            done
-          fi
-          echo "JAVA_HOME=$JAVA_DIR" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$ANDROID_DIR" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$ANDROID_DIR" >> $GITHUB_ENV
-          echo "Resolved JAVA_HOME=$JAVA_DIR"
-          echo "Resolved ANDROID_HOME=$ANDROID_DIR"
-          ls -la "$ANDROID_DIR/build-tools" 2>/dev/null || true
-
-      - name: Ensure Android Build Tools Match (Optional Check)
-        continue-on-error: true
-        run: |
-          SDK_MGR=""
-          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            SDK_MGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          elif command -v sdkmanager >/dev/null 2>&1; then
-            SDK_MGR="$(command -v sdkmanager)"
-          fi
-          if [ -n "$SDK_MGR" ] && [ ! -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
-            yes | "$SDK_MGR" --licenses >/dev/null 2>&1 || true
-            "$SDK_MGR" "build-tools;34.0.0" "platforms;android-34" || true
-          fi
-
       - name: Setup Godot 4.3 Android Export Templates
         run: |
           mkdir -v -p "$HOME/.local/share/godot/export_templates"
@@ -121,45 +75,29 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$KS_USER" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KS_PASS" >> $GITHUB_ENV
 
-          REAL_JAVA="$(dirname "$(dirname "$(readlink -f "$(command -v java || which java)")")")"
-          if [ ! -x "$REAL_JAVA/bin/jarsigner" ] && command -v javac >/dev/null 2>&1; then
-            REAL_JAVA="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
-          fi
-          REAL_ANDROID="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          if [ ! -d "$REAL_ANDROID" ]; then
-            for CAND in "/usr/lib/android-sdk" "/opt/android-sdk" "/android-sdk" "$HOME/Android/Sdk"; do
-              if [ -d "$CAND" ]; then
-                REAL_ANDROID="$CAND"
-                break
-              fi
-            done
-          fi
-          echo "REAL_JAVA=$REAL_JAVA" >> $GITHUB_ENV
-          echo "REAL_ANDROID=$REAL_ANDROID" >> $GITHUB_ENV
-          echo "JAVA_HOME=$REAL_JAVA" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$REAL_ANDROID" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$REAL_ANDROID" >> $GITHUB_ENV
-
-          # Write Godot 4.3 & 4 editor settings into BOTH ~/.config/godot and ~/.local/share/godot
-          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot"
-          for CFG_DIR in "$HOME/.config/godot" "$HOME/.local/share/godot" "/root/.config/godot" "/root/.local/share/godot"; do
-            [ -n "$CFG_DIR" ] || continue
-            mkdir -p "$CFG_DIR" 2>/dev/null || continue
-            for FN in "editor_settings-4.3.tres" "editor_settings-4.tres"; do
-              cat > "$CFG_DIR/$FN" << EOF
+          mkdir -p ~/.config/godot ~/.local/share/godot
+          cat << EOF > ~/.config/godot/editor_settings-4.3.tres
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
-          export/android/java_sdk_path = "${REAL_JAVA}"
-          export/android/android_sdk_path = "${REAL_ANDROID}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${ANDROID_HOME}"
           export/android/debug_keystore = "${GITHUB_WORKSPACE:-$PWD}/debug.keystore"
           export/android/debug_keystore_user = "${KS_USER}"
           export/android/debug_keystore_pass = "${KS_PASS}"
           EOF
-            done
-          done
-          echo "--- Verified editor_settings-4.3.tres ---"
-          cat "$HOME/.config/godot/editor_settings-4.3.tres"
+          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.3.tres
+          cp ~/.config/godot/editor_settings-4.3.tres ~/.config/godot/editor_settings-4.tres
+          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.tres
+          if [ -d "/root" ] && [ "$HOME" != "/root" ]; then
+            mkdir -p /root/.config/godot /root/.local/share/godot
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.3.tres
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.3.tres
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.tres
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.tres
+          fi
+          echo "JAVA_HOME=$JAVA_HOME | ANDROID_HOME=$ANDROID_HOME"
+          cat ~/.config/godot/editor_settings-4.3.tres
 
           if [ -f export_presets.cfg ] && command -v python3 >/dev/null 2>&1; then
             KS_ABS_ENV="$KS_ABS" KS_USER_ENV="$KS_USER" KS_PASS_ENV="$KS_PASS" python3 - <<'PY'
@@ -338,40 +276,32 @@ jobs:
           PY
           fi
           timeout 60s godot --headless --import --quit || echo "WARN: second import completed with warnings (continuing)"
-          # Re-inject real Java/Android SDK paths right before export so headless import never overwrites them
-          REAL_JAVA="$(dirname "$(dirname "$(readlink -f "$(command -v java || which java)")")")"
-          if [ ! -x "$REAL_JAVA/bin/jarsigner" ] && command -v javac >/dev/null 2>&1; then
-            REAL_JAVA="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
-          fi
-          REAL_ANDROID="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          if [ ! -d "$REAL_ANDROID" ]; then
-            for CAND in "/usr/lib/android-sdk" "/opt/android-sdk" "/android-sdk" "$HOME/Android/Sdk"; do
-              if [ -d "$CAND" ]; then
-                REAL_ANDROID="$CAND"
-                break
-              fi
-            done
-          fi
+          # Link container's pre-wired JAVA_HOME and ANDROID_HOME directly into Godot editor settings before export
           KS_USER="${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-androiddebugkey}"
           KS_PASS="${GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD:-android}"
-          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot"
-          for CFG_DIR in "$HOME/.config/godot" "$HOME/.local/share/godot" "/root/.config/godot" "/root/.local/share/godot"; do
-            mkdir -p "$CFG_DIR" 2>/dev/null || continue
-            for FN in "editor_settings-4.3.tres" "editor_settings-4.tres"; do
-              cat > "$CFG_DIR/$FN" << EOF
+          mkdir -p ~/.config/godot ~/.local/share/godot
+          cat << EOF > ~/.config/godot/editor_settings-4.3.tres
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
-          export/android/java_sdk_path = "${REAL_JAVA}"
-          export/android/android_sdk_path = "${REAL_ANDROID}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${ANDROID_HOME}"
           export/android/debug_keystore = "${GITHUB_WORKSPACE:-$PWD}/debug.keystore"
           export/android/debug_keystore_user = "${KS_USER}"
           export/android/debug_keystore_pass = "${KS_PASS}"
           EOF
-            done
-          done
-          echo "Using REAL_JAVA=$REAL_JAVA | REAL_ANDROID=$REAL_ANDROID"
-          cat "$HOME/.config/godot/editor_settings-4.3.tres"
+          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.3.tres
+          cp ~/.config/godot/editor_settings-4.3.tres ~/.config/godot/editor_settings-4.tres
+          cp ~/.config/godot/editor_settings-4.3.tres ~/.local/share/godot/editor_settings-4.tres
+          if [ -d "/root" ] && [ "$HOME" != "/root" ]; then
+            mkdir -p /root/.config/godot /root/.local/share/godot
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.3.tres
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.3.tres
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.config/godot/editor_settings-4.tres
+            cp ~/.config/godot/editor_settings-4.3.tres /root/.local/share/godot/editor_settings-4.tres
+          fi
+          echo "JAVA_HOME=$JAVA_HOME | ANDROID_HOME=$ANDROID_HOME"
+          cat ~/.config/godot/editor_settings-4.3.tres
           if ! godot --headless --export-release "Android" build/game.apk; then
             echo "WARN: --export-release failed, retrying with --export-debug fallback..."
             godot --headless --export-debug "Android" build/game.apk
