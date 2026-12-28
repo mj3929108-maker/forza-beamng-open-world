@@ -10,7 +10,7 @@ config/icon="res://icon.png"
 run/main_scene="res://scenes/main_world.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 boot_splash/bg_color=Color(0.043, 0.059, 0.09, 1)
-boot_splash/image="res://boot_splash.png"
+boot_splash/image="res://icon.png"
 
 [autoload]
 
